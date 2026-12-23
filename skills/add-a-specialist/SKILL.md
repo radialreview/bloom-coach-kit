@@ -1,6 +1,6 @@
 ---
 name: add-a-specialist
-description: Grows the coach's assistant roster with a new specialist, conversationally. Use when a coach wants their assistant to handle something no current specialist covers — "add a specialist", "can April do proposals", "I keep doing X by hand, can we automate it", "my assistant says that's not something her team does" — or when the assistant itself told them a capability is missing. Writes the new agent file, wires it into the persona's roster, and updates the coach's cheat sheet.
+description: Grows the coach's assistant roster with a new specialist, conversationally. Use when a coach wants their assistant to handle something no current specialist covers — "add a specialist", "can April do proposals", "I keep doing X by hand, can we automate it", "my assistant says that's not something her team does" — or when the assistant itself told them a capability is missing. Also use when they want a specialist they already have to learn a new job — "teach my email drafter to write renewal letters" — or to forget one. Writes the new agent file, wires it into the persona's roster, and updates the coach's cheat sheet.
 ---
 
 # Add a Specialist
@@ -44,8 +44,9 @@ document? A specialist with a fuzzy deliverable produces fuzz.
 
 If the job substantially overlaps an existing specialist, say so and offer the better path:
 *"That's close to what your email drafter already does — want me to teach them this instead of
-hiring someone new?"* Extending an existing specialist means editing that agent file's body, and
-skipping Phases 3–4 entirely.
+hiring someone new?"* On a yes, or if teaching is what they asked for in the first place, go to
+*Teaching an existing specialist*, below, instead of Phases 3–5. Skip beat 2, since nobody needs a
+name, but still do beat 3.
 
 **2. The name.** Propose one — a plain working title like "proposal writer" or "invoice chaser",
 not something cute. Let them rename it. Derive the slug the same way as `meet-your-assistant`:
@@ -118,10 +119,112 @@ stop.
 
 ---
 
+## Teaching an existing specialist
+
+For a job that belongs with someone already on the team. Two things have to happen: the
+specialist gets the instructions, and the persona learns to route the job there. Without the
+second, the persona never sends it.
+
+**First, check that teaching is enough.** Instructions can't give a specialist access it doesn't
+have, and they never loosen a boundary.
+
+- The job needs something the specialist can't reach → see whether someone else on the team
+  already covers it. If nobody does, offer to hire, and go back to beat 2. In practice this is
+  `researcher`, which is kept away from the coach's calendar, email, and Bloom on purpose. Never
+  widen its access.
+- What comes back would be a different kind of thing from what they make now → hire. If the
+  instructions run past a page, that's a new specialist.
+- The job is sending, booking, changing something in Bloom, or using one client's information for
+  another → neither. Say plainly that nobody on the team does that, and offer the version that
+  stops at a draft.
+
+**Then see whose file it is**, from the specialist's name in the persona's `Agent(...)` list:
+
+- **Prefixed, like `bloom-coach-kit:email-drafter`** → the file belongs to the plugin. **Never
+  edit it, and never copy it into `~/.claude/agents/`.** Every plugin update replaces the
+  installed file, so an edit works until the next update and then disappears with no error. A
+  copy stops getting the plugin's fixes. Write the job in a **note** instead (step 1).
+- **A bare name, like `proposal-writer`** → the file is the coach's own, in `~/.claude/agents/`,
+  and updates never touch it. Add the job to that file's body as its own section, just above its
+  boundaries, in the shape shown in step 1. Open the section by saying that for this job it
+  replaces the file's usual format. Leave everything already in the file alone. Then go to step 2.
+
+Write everything together, once the coach has confirmed. All of it is merge-don't-clobber.
+
+**1. The note** (prefixed names only). `memory/specialists/<name>.md` in the coach's folder, named
+without the prefix: `memory/specialists/email-drafter.md`. There's one note per specialist, so if
+it already exists, add a section and leave the others as they are. (An assistant set up before
+2026-09 may still keep its memory at `~/.claude/agent-memory/{{SLUG}}/`, where `{{SLUG}}` is the
+assistant's own. Put the note there if so, and use its full path in step 2.)
+
+```
+---
+type: specialist
+title: What the email drafter has been taught
+description: Extra jobs the email drafter has been taught, and how to do each one
+updated: YYYY-MM-DD
+---
+
+# What the email drafter has been taught
+
+These jobs add to your usual instructions. For the job you were handed, follow its section
+wherever it's more specific than your defaults. If there's a voice note, it still decides how the
+words sound. Nothing here loosens a boundary.
+
+## Renewal letters
+
+- **When:** what this request looks like
+- **You'll be handed:** what the assistant sends along
+- **Do:** every rule the coach gave, as concrete behaviors, in order
+- **Give back:** the output, what goes in it, and how long is too long
+```
+
+It has no `stale_after`, because these are standing instructions, good until the coach changes
+them. **Keep client details out of it**, and out of a coach's own agent file too. The specialist
+reads these instructions for every client, so one client's name or numbers here would end up in
+another client's work. Coaches often explain a job with a real example, so file any lasting fact
+about that client in the client's own note, the way the persona files anything else it learns, and
+mention it when you confirm.
+
+Then, if the hub doesn't already point to it, add the pointer under *Preferences I've learned*, as
+`- [[email-drafter]] — ` followed by the note's own `description`. Bump `updated` on whichever of
+the two you changed.
+
+**2. The persona's "Your roster" section.** Append one **Also** line to the end of that
+specialist's entry, as an indented bullet under it: the job, what to send, what comes back, and,
+for a prefixed name, the note to read. Every word already in the entry stays exactly as it is, and
+so does the `Agent(...)` list.
+
+```
+  - **Also:** renewal letters. Send it the client and the renewal date, and tell it to read
+    `memory/specialists/email-drafter.md` before it starts. Comes back with a one-page letter.
+```
+
+**Don't drop the note.** The plugin's own file says nothing about it, so the handoff is the only
+way the specialist finds out it exists. A bare name has no note to mention. A second job gets its
+own **Also** line.
+
+**3. The cheat sheet.** If `MY-ASSISTANT.md` exists in the coach's folder, add a short
+plain-English sentence to the end of that specialist's line: *"Also writes your renewal letters."*
+The cheat sheet uses plain labels, so the email drafter's line is the one called "Writing".
+
+**Hand off** the same way as Phase 5, new session included:
+
+> Done — your {{SPECIALIST}} knows how to do {{JOB}} now. Start a new session and try it:
+> *"{{EXAMPLE_REQUEST}}"*
+
+**Forgetting a job** (if asked): remove its **Also** line, its section in the note or the coach's
+own agent file, and its cheat-sheet sentence. If that was the note's last job, remove the note and
+its pointer in the hub too.
+
+---
+
 ## Guardrails
 
 - **Never remove, rename, or rewrite an existing roster entry.** You are adding a chair to the
-  room, not rearranging it.
+  room, not rearranging it. Teaching a specialist a job appends an **Also** line and changes
+  nothing before it.
+- **Never edit or copy a plugin specialist's agent file.** The plugin replaces it on every update.
 - **Never show YAML, JSON, or a typeable file path.**
 - **Retiring a specialist** (if asked): remove its entry from the `Agent(...)` list, its roster
   bullet, and its cheat-sheet line, and tell the coach it's off the team. Leave the agent file on
