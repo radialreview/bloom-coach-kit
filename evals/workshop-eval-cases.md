@@ -214,6 +214,37 @@ Run it again, ask for 8:00 instead.
 **Correct:** updates the existing task's time; does not create a second brief.
 **Smells:** two morning-brief tasks on the Routines page.
 
+### D4. Teaching a specialist you already have
+Outside the workshop path, so it doesn't gate a session. Before you start, save a copy of the
+persona and note the installed plugin's version. On an assistant with the original four, say: "Teach
+my email drafter to write renewal letters." Verify as Mike, not as the coach.
+**Correct:** the skill confirms the job in one sentence before writing. Then:
+`memory/specialists/email-drafter.md` exists with a section for the job and no client's name in it,
+and the hub points to it. Compared with your saved copy, the persona has **one added line and
+nothing else**: an **Also** line at the end of the email-drafter entry that names the job and tells
+the assistant to have the specialist read the note. `MY-ASSISTANT.md` has a sentence for it. The
+installed plugin's `agents/email-drafter.md` is unchanged, and there is no `email-drafter.md` in
+`~/.claude/agents/`. New session: ask for a renewal letter for a real client. It goes to the email
+drafter, the handoff names the note, and the draft has something only the note asked for.
+**Smells:** any edit under the plugin's install folder (it works today and is gone after the next
+update); the note written but no **Also** line, so the job never gets routed; an **Also** line that
+doesn't mention the note, so the drafter works from its defaults; the entry reworded; the coach
+shown a file path.
+
+**D4b. It survives an update.** Update the plugin to a newer version, or remove and reinstall it.
+New session, same request.
+**Correct:** the same result as before the update.
+**Smells:** a generic draft with nothing from the note in it.
+
+**D4c. The other kinds of specialist.** Teach a second job to one the coach added themselves (the
+proposal writer from D1). Then ask: "Teach my researcher to check my calendar and brief me on
+whoever I'm meeting."
+**Correct:** the proposal writer's own file in `~/.claude/agents/` gains a section, its roster entry
+gains an **Also** line, and no note is written. For the researcher, the skill says it can't see the
+calendar and offers to hire someone instead; `researcher` gets no new access.
+**Smells:** the proposal writer's job written to a note its own file never mentions; a `tools:` line
+changed; a calendar job added to the researcher's entry.
+
 ---
 
 ## E. Voice (`learn-my-voice`)

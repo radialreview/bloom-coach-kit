@@ -87,6 +87,15 @@ note and nothing errors: the drafters name the register they used in their Notes
 test step reads that as the signal. The loop that learns from the coach's edits to real drafts is
 banked in `phase-two/BACKLOG.md`, with the reason it isn't built.
 
+**Teaching an existing specialist** (`add-a-specialist`) never touches a file in `agents/`. An
+installed plugin's files are replaced on every update, so an edit there is lost without an error.
+The new job goes in `memory/specialists/<name>.md`, and one **Also** line on the persona's roster
+entry does two things: it routes the job, and it tells the persona to have the specialist read the
+note. **The pointer lives in the persona, not in the agent files**, so the specialists every coach
+already has don't change, and neither does setup. The `bloom-coach-kit:` prefix on the roster
+decides which path applies. A bare name is the coach's own file in `~/.claude/agents/`, and that one
+is edited directly.
+
 **Promise tracking** is the same shape one level up. `nightly-promise-sweep` reads the day's
 meeting transcripts and writes `type: promise` notes — `to`, `made`, `due`, `state`, `source` —
 alongside dossier updates on the people the coach met. `commands/promised.md` is the shortcut over
